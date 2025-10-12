@@ -1,0 +1,64 @@
+diff --git a/build.zig.zon b/build.zig.zon
+index 9daf37cd7..4b278f075 100644
+--- a/build.zig.zon
++++ b/build.zig.zon
+@@ -54,10 +54,7 @@
+             .lazy = true,
+         },
+         .gobject = .{
+-            // https://github.com/jcollie/ghostty-gobject based on zig_gobject
+-            // Temporary until we generate them at build time automatically.
+-            .url = "https://github.com/jcollie/ghostty-gobject/releases/download/0.15.1-2025-09-04-48-1/ghostty-gobject-0.15.1-2025-09-04-48-1.tar.zst",
+-            .hash = "gobject-0.3.0-Skun7ET3nQAc0LzvO0NAvTiGGnmkF36cnmbeCAF6MB7Z",
++            .path = "../../elementary/ghostty-gobject-granite-patch",
+             .lazy = true,
+         },
+ 
+diff --git a/src/apprt/gtk/class/application.zig b/src/apprt/gtk/class/application.zig
+index 04a51b78e..891ef8e4e 100644
+--- a/src/apprt/gtk/class/application.zig
++++ b/src/apprt/gtk/class/application.zig
+@@ -3,6 +3,7 @@ const assert = std.debug.assert;
+ const Allocator = std.mem.Allocator;
+ const builtin = @import("builtin");
+ const adw = @import("adw");
++const granite = @import("granite");
+ const gdk = @import("gdk");
+ const gio = @import("gio");
+ const glib = @import("glib");
+@@ -219,6 +220,7 @@ pub const Application = extern struct {
+             },
+         };
+         adw.init();
++        granite.init();
+ 
+         const single_instance = switch (config.@"gtk-single-instance") {
+             .true => true,
+diff --git a/src/build/SharedDeps.zig b/src/build/SharedDeps.zig
+index 77dec3350..408782279 100644
+--- a/src/build/SharedDeps.zig
++++ b/src/build/SharedDeps.zig
+@@ -584,6 +584,7 @@ fn addGtkNg(
+             .{ "gobject", "gobject2" },
+             .{ "gtk", "gtk4" },
+             .{ "xlib", "xlib2" },
++            .{ "granite", "granite7" },
+         };
+         inline for (gobject_imports) |import| {
+             const name, const module = import;
+@@ -593,6 +594,7 @@ fn addGtkNg(
+ 
+     step.linkSystemLibrary2("gtk4", dynamic_link_opts);
+     step.linkSystemLibrary2("libadwaita-1", dynamic_link_opts);
++    step.linkSystemLibrary2("granite-7", dynamic_link_opts);
+ 
+     if (self.config.x11) {
+         step.linkSystemLibrary2("X11", dynamic_link_opts);
+@@ -720,6 +722,7 @@ pub fn gtkNgDistResources(
+         blueprint_exe.linkLibC();
+         blueprint_exe.linkSystemLibrary2("gtk4", dynamic_link_opts);
+         blueprint_exe.linkSystemLibrary2("libadwaita-1", dynamic_link_opts);
++        blueprint_exe.linkSystemLibrary2("granite-7", dynamic_link_opts);
+ 
+         for (gresource.blueprints) |bp| {
+             const blueprint_run = b.addRunArtifact(blueprint_exe);
