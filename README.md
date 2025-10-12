@@ -1,1 +1,10 @@
 # ghostty-gobject-granite-patch
+
+Patch and GIR files to use [Granite-7's](https://github.com/elementary/granite) stylesheet with [ghostty's](https://ghostty.org) gtk frontend.
+Unless your file structure matches mine (unlikely), you'll need to modify `granite.patch` line 13 to point to wherever your local version of this repo is.
+
+## Requirements
+
+- [zig-gobject](https://github.com/ianprime0509/zig-gobject)
+- ghostty
+- libgranite-7 >= 7.7.0
